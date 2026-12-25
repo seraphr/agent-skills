@@ -5,7 +5,7 @@ privateなリポジトリから、共有可能なskillsをコピーしてきた�
 
 ここにあるskillsは、Codex CLIを対象に調整されています。
 他のコーディングエージェントでは意図通り動かないかもしれません。
-調整した時期はものによって異なりますが、GPT-6.0〜6.2あたりです。
+調整した時期はものによって異なりますが、GPT-6.0〜GPT-6.3-Astra あたりです。
 
 一部のスキルは、resources ディレクトリにあるファイルをシンボリックリンクで参照しています。
 実際に利用する場合は`cp -L`などで、シンボリックリンクを解決してコピーしてください。
@@ -58,22 +58,22 @@ max_concurrent_threads_per_session = 13
 - レビューをする場合
     - `$run-pr-review`を実施
     - すべての指摘ごとに以下を行う
-        1. `$desribe-review <指摘>`で、指摘を理解する
+        1. `$describe-review <指摘>`で、指摘を理解する
         2. 追加で質問したりして、コメントを作るかどうか、作るとしたらどのようなコメントにするかを決める
         3. `～という方針で、指摘をPRコメントにしてください`のようなプロンプトでPRコメントを作成
-    - pending 状態のPRコメントを送信
+    - `$submit-pending-review-with-context`で、指摘を選んだ経緯を添えて保留中のレビューを提出（[開発ワークフロー](#開発ワークフロー)を参照）
     - レビューへの対応が行われたら `$check-review-response <review url>`で対応結果を確認
 - レビュー結果に対応する場合（自己レビュー）
     - `$run-pr-review`を実施
     - すべての指摘ごとに以下を行う
-        1. `$desribe-review <指摘>`で、指摘を理解する
+        1. `$describe-review <指摘>`で、指摘を理解する
         2. 追加で質問したりして、修正するべきかどうか、修正するとしたらどのような方針にするかを決める
         3. plan モードを用いて計画を作成して実行
         4. コミットを作成
             - https://github.com/openai/symphony/blob/main/.codex/skills/commit/SKILL.md を少し調整したものを使っているが、本リポジトリには入れていない
 - レビュー結果に対応する場合（他者レビュー）
     - すべての指摘ごとに以下を行う
-        1. `$desribe-review <指摘URL>`で、指摘を理解する
+        1. `$describe-review <指摘URL>`で、指摘を理解する
         2. 追加で質問したりして、修正するべきかどうか、修正するとしたらどのような方針にするかを決める
         3. plan モードを用いて計画を作成して実行
         4. コミットを作成
@@ -112,7 +112,6 @@ max_concurrent_threads_per_session = 13
 
 比較対象には、コミット・ブランチ・タグを指定可能で、指定していなかった場合HEADが指定されたものとして取り扱います。
 
-`/goal`の機能とともに使うことを想定して、作成したものです。
 GitHubの課題を与えると、それを要件として、要件の充足をチェックします。
 
 `implement-prepared-issue`スキルから参照されています。
@@ -150,36 +149,80 @@ GitHubの課題を与えると、それを要件として、要件の充足を�
 
 ### 開発ワークフロー
 
-1. `prepare-issue-for-goal`を繰り返して情報をissueに貯める
-    - 繰り返す際には、基本的にはコンテキストをクリアする
-2. `/goal ${課題URL}`が`implement-prepared-issue`を起動して実装を行う
+GitHub CLI（`gh`）を利用できる環境で、GitHub Issue に実装に必要な決定事項をまとめ、Issue の URL を渡して実装を依頼します。
+実装後は Draft PR を作り、セルフレビューを済ませてから他の人にレビューを依頼します。
 
-というワークフローを想定したスキルです。
-現状、`implement-prepared-issue`の実行時間とトークン消費が大きいので注意してください。
+```mermaid
+flowchart TD
+    prepare["Issue に仕様・設計と判断理由を記録<br/>prepare-issue-for-implementation"]
+    prepare -->|未決事項がある| prepare
+    prepare -->|実装に必要な情報が揃った| impl["実装・検証・コミット・差分レビュー<br/>implement-prepared-issue"]
+    impl --> draft["Draft PR を作成<br/>draft-pr-with-context"]
+    draft --> self["作成者がセルフレビュー<br/>run-pr-review"]
+    self -->|修正が必要| fix["修正・検証・コミット・push"]
+    fix --> self
+    self -->|修正なし| ready["レビュー対応と必須 CI を確認し、Draft を解除<br/>open-pr-with-context"]
+    ready --> request["作成者がレビューを依頼"]
+    request --> review["レビュアーが初回レビューまたは対応を確認<br/>run-pr-review / check-review-response"]
+    review -->|指摘あり| pending["コメントを保留状態で作成<br/>gen-pr-comment"]
+    pending --> submit["レビュアーがレビューを提出<br/>submit-pending-review-with-context"]
+    submit -->|差し戻し| respond["PR を Draft に戻す<br/>作成者が必要な修正を push し、指摘に返信"]
+    respond --> self
+    review -->|指摘なし| approve["承認"]
+    approve --> merge["マージ"]
+```
 
-これは、以下の2点が原因です
+#### [codex/skills/prepare-issue-for-implementation](codex/skills/prepare-issue-for-implementation)
 
-- 内部で起動する`diff-review`のトークン消費と実行時間が長い
-- `diff-review`と修正を繰り返すが、レビューが適切に収束しない
+最終調整時期: GPT-6.3-Astra
 
+`$prepare-issue-for-implementation <IssueのURL>` で、ユースケース、要件、仕様、設計、検証方針などを対話しながら決めます。
+選択肢や採用理由も含めて Issue にコメントとして残します。
 
-#### [codex/skills/prepare-issue-for-goal](codex/skills/prepare-issue-for-goal)
+ひととおり決めたらコンテキストをクリアし、同じ Issue に対してこのスキルを再実行します。
+それまでの会話を知らないエージェントが、Issue の本文とコメントだけで実装に着手できるかを確認するためです。
+
+#### [codex/skills/prepare-issue-for-goal](codex/skills/prepare-issue-for-goal)（Deprecated）
 
 最終調整時期: GPT-6.1（ただし、diffが１万行以下程度の規模にしか、まだ使えていない）
 
-指定されたGitHubのissueに対して、`implement-prepared-issue`で実装するための事前情報を決定し、コメントとして情報を追加します。
-
-- ghコマンドが必要です
-- plan modeで開始することを想定しています（選択肢の提示と入力UIが便利なので）
-
-
+移行先は [prepare-issue-for-implementation](codex/skills/prepare-issue-for-implementation) です。
+準備が済んだら、`/goal` を使わずに次のスキルを直接呼び出せます。
 
 #### [codex/skills/implement-prepared-issue](codex/skills/implement-prepared-issue)
 
-最終調整時期: GPT-6.1（ただし、diffが１万行以下程度の規模にしか、まだ使えていない）
+最終調整時期: GPT-6.3-Astra
 
-課題に蓄積された情報をもとに、実際の実装を行います。
-実装の完了後、コードレビューと修正を、修正が収束するまで繰り返します。
+Codex の `persistent` モードで使うことを想定しています。
 
-まだ試行錯誤中で高頻度で修正を行っており、安定していません。
-以前、レビューと修正が収束せず、延々と動き続けたことがあり、その後調整しましたが同規模の実装には利用できていません。
+`$implement-prepared-issue <IssueのURL>` で、Issue の本文とコメントに基づいて実装・検証し、変更のまとまりごとにコミットします。
+中断した場合も同じコマンドで再開できます。コミット履歴、未コミットの変更、保存済みのレビュー結果を確認して、続きから作業します。
+
+PR を作る前に、内部で `diff-review` を実行し、修正が必要な指摘がなくなるまで修正・検証・再レビューを繰り返します。
+レビューは再開前の分も含めて最大5回です。5回目にも修正が必要な場合は、修正と検証を済ませ、再レビューで完了を確認できていないことを報告して停止します。
+レビューを繰り返すため、実行時間とトークン消費量が大きくなることがあります。
+
+#### PR に判断の経緯を残す（`*-with-context`）
+
+最終調整時期: GPT-6.3-Astra（以下の3スキル共通）
+
+「なぜこの仕様を選んだのか」「エージェントの指摘を調べたうえで、なぜコメントしなかったのか」といった経緯は、最終的な差分やレビューコメントだけでは分かりません。
+そこで、関連するセッション履歴や GitHub 上のやり取りから、判断とその理由を主題ごとに YAML にまとめ、PR 上に残します。
+後から複数の PR を横断して調べ、個人やプロジェクトが暗黙に持っている判断基準を言語化し、チームで共有するための資料にします。
+
+| 誰が、いつ使うか | スキル | 記録する内容と場所 |
+| --- | --- | --- |
+| 作成者が実装後に Draft PR を作るとき | [`$draft-pr-with-context <IssueのURL>`](codex/skills/draft-pr-with-context) | 仕様策定時の選択と理由、エージェントの実装に対して作成者が加えた修正を `prepare-context.yaml` として PR 本文の末尾に添えます。 |
+| 作成者がセルフレビューや他者の指摘に対応し、Draft を解除するとき | [`$open-pr-with-context`](codex/skills/open-pr-with-context) | 指摘に対してどう対応するかを決めた経緯を `review-response-context.yaml` として PR コメントに投稿し、PR 本文の末尾にリンクを追加します。 |
+| レビュアーが保留中のレビューを提出するとき | [`$submit-pending-review-with-context`](codex/skills/submit-pending-review-with-context) | 指摘ごとの調査内容や、コメントするかどうかを決めた経緯を `review-context.yaml` としてレビュー本文に添えます。 |
+
+作成者側の2つのスキルでは、作成者自身の判断を記録します。エージェントだけで決めたことや、履歴から確認できない理由は作成者の判断として記録しません。
+
+レビューの提出種別は、指定しなければ `COMMENT` です。変更を要求する場合は `REQUEST_CHANGES` を指定します。
+差し戻す場合は、レビューの提出とは別に PR を Draft に戻します。
+作成者は指摘への対応と返信を済ませ、セルフレビューの後にもう一度 `$open-pr-with-context` を実行します。
+前回の記録以降に行った判断は、Draft に戻す前のものも含めて記録されます。
+
+**投稿前の注意**　判断の根拠となる発言が原文のまま GitHub に掲載されることがあります。
+3つのスキルとも、public・internal リポジトリでは投稿前に明示的な承認を求め、private リポジトリでは確認を省略します。
+記録の形式や対象は [開発中の判断を記録する共通仕様と各 YAML の作成手順](resources/development-context) を参照してください。
