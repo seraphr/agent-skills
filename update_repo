@@ -14,6 +14,10 @@ readonly COPY_SKILLS=(
   describe-review
   gen-pr-comment
   check-review-response
+  prepare-issue-for-implementation
+  draft-pr-with-context
+  open-pr-with-context
+  submit-pending-review-with-context
 )
 
 # コピーしないトップレベルのエントリ名を指定する。
