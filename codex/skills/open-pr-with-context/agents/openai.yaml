@@ -1,0 +1,3 @@
+interface:
+  display_name: "レビュー対応の経緯を添えてDraftを解除"
+  short_description: "セルフレビューと他者レビューへの対応を記録し、PRをレビュー可能にします"

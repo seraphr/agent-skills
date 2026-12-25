@@ -1,0 +1,3 @@
+interface:
+  display_name: "判断の経緯を添えてDraft PRを作成"
+  short_description: "仕様策定から実装後の修正までの判断を記録し、Draft PRを作成します"
