@@ -1,0 +1,133 @@
+id = "abstraction"
+name = "コード抽象化"
+
+[[checks]]
+id = "ABS-001"
+condition = "対象の責務に照らして、現在の抽象化境界に具体的な問題が存在する。"
+evidence = "対象の責務と構造に起因する保守負担、誤用の余地や不整合を示す。現在の誤用の有無、コードの長さ、切り出せること、将来の再利用可能性だけで決めない。"
+
+[[checks]]
+id = "ABS-002"
+condition = "実装・変更の簡単さとコード全体のシンプルさが競合する場合、修正案はシンプルさを優先している。"
+evidence = "利用側を含め、修正前後で各処理が担う責務、必要とする知識、依存関係、独立して変更できる範囲がどう変わるかを示す。より簡単に実装・変更できる案と競合する場合は、両案の構造の違いから、どの点で修正案の方がシンプルなのかを示す。"
+
+[[subcategories]]
+id = "commonization"
+name = "重複した処理・規約の共通化"
+
+[[subcategories.checks]]
+id = "ABS-COM-001"
+condition = "共通化する対象が本質的に同じ意味、責務または不変条件を共有している。"
+evidence = "各箇所の責務と共有すべき性質を仕様や責務から導く。単に同じ文字列、独立した値、説明用の例と区別する。"
+
+[[subcategories.checks]]
+id = "ABS-COM-002"
+condition = "対象を同じ理由で変更する必要がある。"
+evidence = "片方だけを変更した場合に損なわれる仕様や責務を示す。独立して変更できる反例を検討し、それが成立しない理由を説明する。"
+
+[[subcategories.checks]]
+id = "ABS-COM-003"
+condition = "現在の分散に具体的な不利益がある。"
+evidence = "知識の所有箇所、同期が必要な重複・再記述箇所、修正漏れ、不整合や保守負担を示す。"
+
+[[subcategories.checks]]
+id = "ABS-COM-004"
+condition = "共通化でその不利益を軽減できる。"
+evidence = "共通化後の所有箇所と利用方法を示し、減らせる変更・検証作業や再記述を特定する。"
+
+[[subcategories.checks]]
+id = "ABS-COM-005"
+condition = "共通化によって不自然な条件分岐や結合が増加しない。"
+evidence = "共通化前後の依存関係、各処理が必要とする知識と独立して変更できる範囲を示す。追加する各分岐が共通処理の責務に属する理由を示し、呼び出し元固有の事情を扱う分岐や、独立した処理をまとめるためだけの分岐が増えないことを説明する。"
+
+[[subcategories]]
+id = "interface"
+name = "インターフェースの抽象化"
+
+[[subcategories.checks]]
+id = "ABS-INT-001"
+condition = "対象の処理が一まとまりの操作・判断・状態遷移である。"
+evidence = "アルゴリズムや業務上の意味、共通の事後条件、不変条件または変更理由を示す。重複は要しない。"
+
+[[subcategories.checks]]
+id = "ABS-INT-002"
+condition = "利用側が抽象化できる実装知識を扱っている。"
+evidence = "漏れている順序、条件、特殊値、フィールドの組合せなどと本来の所有者を示す。"
+
+[[subcategories.checks]]
+id = "ABS-INT-003"
+condition = "現在のインターフェースが誤用や保守負担を許している。"
+evidence = "隠れた前提、不完全な実行、更新漏れ、検証を不要な操作と誤解する例などを示す。"
+
+[[subcategories.checks]]
+id = "ABS-INT-004"
+condition = "提案する操作が自然な責務を持ち、実装知識を隠せる。"
+evidence = "利用側が不要になる知識と、単に多数の引数で同じ実装詳細を渡す構造との違いを示す。"
+
+[[subcategories.checks]]
+id = "ABS-INT-005"
+condition = "必要な個別制御や正当な操作を維持できる。"
+evidence = "各利用側の目的と提案後の操作を比較し、独立して扱う必要がある処理を考慮する。"
+
+[[subcategories]]
+id = "boundary"
+name = "責務の分離・抽象化境界"
+
+[[subcategories.checks]]
+id = "ABS-BND-001"
+condition = "異なる責務の知識や処理が混在する。"
+evidence = "共通の判断と一部の利用側・派生実装に固有の処理など、各知識の所有者を示す。"
+
+[[subcategories.checks]]
+id = "ABS-BND-002"
+condition = "現在の責務にその知識は不要である。"
+evidence = "提供側・利用側の契約と比較し、低水準な型や特定用途の引数が必要な場合を除く。"
+
+[[subcategories.checks]]
+id = "ABS-BND-003"
+condition = "混在による結合や変更負担がある。"
+evidence = "境界を越える実装詳細と、それによって影響が及ぶ修正・確認箇所を示す。"
+
+[[subcategories.checks]]
+id = "ABS-BND-004"
+condition = "分離によって結合や負担が減る。"
+evidence = "分離前後の責務と依存を比較し、同じ結合が残らない理由を示す。"
+
+[[subcategories.checks]]
+id = "ABS-BND-005"
+condition = "追加する複雑さが効果に見合う。"
+evidence = "増える抽象化・引数・実行コストと減る負担を比較する。"
+
+[[subcategories]]
+id = "correspondence"
+name = "関連する値の対応関係の保証"
+
+[[subcategories.checks]]
+id = "ABS-REL-001"
+condition = "値の間に維持すべき対応関係がある。"
+evidence = "対応する値と必要な関係を明示し、各値の取得・生成と依存を追う。"
+
+[[subcategories.checks]]
+id = "ABS-REL-002"
+condition = "対応の必要性を仕様・責務から導ける。"
+evidence = "独立した選択が正当な例を検討し、対応が崩れると損なわれる保証を示す。対象そのものの性質と、その対象を指す名前や表現の性質を切り分ける。"
+
+[[subcategories.checks]]
+id = "ABS-REL-003"
+condition = "現状の維持に人手による注意が必要である。"
+evidence = "取得・生成・検証の複数箇所で揃える条件や独立した再選択によるずれを示す。"
+
+[[subcategories.checks]]
+id = "ABS-REL-004"
+condition = "集約後も適切な値を必要な時点で利用できる。"
+evidence = "各利用側の取得時点と値の有効期間を確認し、個別に取得する必要がないことを示す。"
+
+[[subcategories.checks]]
+id = "ABS-REL-005"
+condition = "集約で対応関係の維持負担が軽減する。"
+evidence = "取得から保証までを担う箇所と、利用側の手順や同期がどう減るかを示す。"
+
+[[subcategories.checks]]
+id = "ABS-REL-006"
+condition = "修正案が新たに固定する各関係も必要であり、独立に変更できる規則を結合しない。"
+evidence = "提案前後で各処理が知る必要のある規則を列挙する。対応する実体の性質を保ち、片側の表現や取得方法だけを変える例と、仕様・責務への影響を示す。独立して変更しても仕様や責務を満たせる規則について、修正後もその独立性が保たれることを示す。"

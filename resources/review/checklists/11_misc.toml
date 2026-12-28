@@ -1,0 +1,48 @@
+id = "misc"
+name = "その他"
+
+[[checks]]
+id = "MSC-001"
+condition = "問題がこの分類に属し、他の観点の必要条件を回避していない。"
+evidence = "規約、簡潔さ、表現または識別子のどの問題か示す。契約の説明を扱う場合は契約用の分類を選び、専門の観点だけで成立する問題はその観点で検証する。"
+
+[[subcategories]]
+id = "convention"
+name = "コーディング規約・コメント規約"
+
+[[subcategories.checks]]
+id = "MSC-RULE-001"
+condition = "適用される規約に具体的に違反し、例外に該当しない。"
+evidence = "根拠となる規約文書または一貫した既存パターン、違反箇所、適用範囲と例外の確認結果を示す。"
+
+[[subcategories]]
+id = "contract"
+name = "公開契約のコメント規約"
+include = ["MSC-RULE-001", "DOC-001", "DOC-CON-001", "DOC-CON-002"]
+
+[[subcategories]]
+id = "simplification"
+name = "簡潔化"
+
+[[subcategories.checks]]
+id = "MSC-SIM-001"
+condition = "挙動と型安全性を維持し、実質的に簡潔になる。"
+evidence = "書き換え前後の処理・境界条件・型保証と、取り除ける複雑さを示す。"
+
+[[subcategories]]
+id = "expression"
+name = "誤字・文法・表現"
+
+[[subcategories.checks]]
+id = "MSC-EXP-001"
+condition = "具体的な誤りや不自然な表現があり修正できる。"
+evidence = "元の表記と文脈、どこが不自然かと修正後の表現を示す。"
+
+[[subcategories]]
+id = "naming"
+name = "命名"
+
+[[subcategories.checks]]
+id = "MSC-NAME-001"
+condition = "名前から読み取れる意味と実際の責務・値・副作用などに具体的な差異がある。"
+evidence = "通常の解釈と、生成・更新・利用から分かる意味、単位、ライフサイクルなどを比較し、呼び出し側や保守者の具体的な誤解を示す。好みは除く。"

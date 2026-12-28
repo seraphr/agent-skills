@@ -1,0 +1,123 @@
+id = "test-quality"
+name = "テスト品質"
+
+[[checks]]
+id = "TST-001"
+condition = "対象のテストが保証すべき性質と現在の検証範囲を区別できる。"
+evidence = "テスト目的・仕様と実際に検証している条件をテスト側と本番側のコードに対応づける。不足なら既存テストの保証範囲も示す。"
+
+[[subcategories]]
+id = "missing"
+name = "テストケースの不足"
+
+[[subcategories.checks]]
+id = "TST-MIS-001"
+condition = "必要なケースに対応するテストが既存・追加テストのいずれにもない。"
+evidence = "未検証の入力・状態・分岐、検出すべき退行、追加ケースと期待結果を示す。本番の不具合の発見は前提としない。"
+
+[[subcategories]]
+id = "ineffective"
+name = "検証能力の不足"
+
+[[subcategories.checks]]
+id = "TST-EFF-002"
+condition = "対象ケースのテストが、目的に照らして保証すべき性質の全部または一部を保証できていない。"
+evidence = "テストが意図する範囲と実際の保証を対応づけ、対象の性質に違反してもテストが成功する変更例や実行経路を示す。別の性質を有効に検証していても、対象の性質について不足する保証を個別に示す。"
+
+[[subcategories.checks]]
+id = "TST-EFF-003"
+condition = "修正案が不足する保証を補い、既存の有効な検証を維持する。"
+evidence = "新たに検出できる退行を修正後の検証条件と対応づける。ほかの性質も検証している場合は、その保証を維持できる理由も示す。"
+
+[[subcategories]]
+id = "obsolete"
+name = "継続的な検証価値の喪失"
+
+[[subcategories.checks]]
+id = "TST-OBS-001"
+condition = "対象のテストまたは検証処理が役割を終え、継続的に維持すべき検証価値が残っていない。"
+evidence = "当初の目的と役割を終えた理由を示す。実行時に必要な保証、移行中の確認、独立した参照実装との比較などの用途も調べ、削除しても必要な検証能力が失われない根拠を示す。当初の目的の終了だけでは検証処理全体の不要性を示せない。"
+
+[[subcategories]]
+id = "merge"
+name = "テストケースの統合"
+
+[[subcategories.checks]]
+id = "TST-MRG-001"
+condition = "統合によって検証意図が理解しやすくなり、独立した仕様や失敗条件も区別できる。"
+evidence = "統合前後の前提条件・操作・期待結果を比較し、意図が明確になる理由と、各ケースが検証する仕様や失敗条件を区別できる根拠を示す。"
+
+[[subcategories.checks]]
+id = "TST-MRG-002"
+condition = "統合によってテストの保守負担が減少する。"
+evidence = "ケースの追加や仕様変更の際に必要な修正・確認作業を比較し、統合に伴う分岐やデータの管理も含めて負担が減る理由を示す。"
+
+[[subcategories]]
+id = "split"
+name = "テストケースの分割"
+
+[[subcategories.checks]]
+id = "TST-SPL-001"
+condition = "分割によって検証意図の理解または保守性が改善し、その効果が分割に伴う追加負担に見合う。"
+evidence = "独立して説明・検証すべき仕様や失敗条件を示す。分割によって理解・変更・失敗原因の特定がどう容易になるか、準備処理や重複の維持負担がどう変わるかを説明し、改善効果が追加負担に見合う根拠を示す。"
+
+[[subcategories]]
+id = "readability"
+name = "可読性・共通化"
+
+[[subcategories.checks]]
+id = "TST-READ-001"
+condition = "前提・操作・期待結果を読み取る具体的な負担があり、整理後も各テストの意図が読み取れる。"
+evidence = "準備・後処理などに埋もれた検証内容と、整理後に各テストから分かる情報を比較する。"
+
+[[subcategories]]
+id = "fixture"
+name = "Fixture・ヘルパーの利用契約"
+
+[[subcategories.checks]]
+id = "TST-FIX-001"
+condition = "正しい利用に必要な制約が利用者に伝わっていない。"
+evidence = "成功・停止条件、利用範囲、未用意の依存先などの規則と、名前・引数・戻り値・周囲の説明から分かることを比較する。一般的な名前だけを理由にしない。"
+
+[[subcategories.checks]]
+id = "TST-FIX-002"
+condition = "提案が必要な利用規則の誤解や同期負担を減らし、テストの意図も保つ。"
+evidence = "規則を作る側と解釈する側を示し、明文化で十分か専用操作に閉じ込める必要があるかを説明する。"
+
+[[subcategories]]
+id = "record-name"
+name = "テスト用記録フィールドの命名"
+include = ["MSC-NAME-001"]
+
+[[subcategories.checks]]
+id = "TST-NAM-001"
+condition = "記録の種類と名前が一致しない。"
+evidence = "書き込みと参照を追い、現在の状態、入力履歴、結果、回数・順序のどれを誤解するか示す。"
+
+[[subcategories]]
+id = "double"
+name = "テストダブルの利用"
+
+[[subcategories.checks]]
+id = "TST-DBL-001"
+condition = "テストダブルが検証の有効性または保守性を損なっている。"
+evidence = "本物の契約とのずれ、ダブル自身の検査や実装の再現による具体的な影響を示す。利用数や存在だけで判断せず、呼出履歴・順序・回数・引数が契約なら必要な検証として扱う。"
+
+[[subcategories]]
+id = "implementation"
+name = "実装詳細への依存"
+
+[[subcategories.checks]]
+id = "TST-IMP-001"
+condition = "依存する前提が検証対象の仕様や依存先の契約に含まれない。"
+evidence = "テスト準備・アサーションと本番の経路を対応づける。順序・回数・引数が契約である場合や、未用意の依存先が責務上呼ばれない場合と区別する。"
+
+[[subcategories.checks]]
+id = "TST-IMP-002"
+condition = "前提により誤検知、検証漏れ、理解困難または人手の同期負担が生じる。"
+evidence = "具体的な失敗・見逃しや同期箇所を示す。変更への弱さなら仕様・契約を保つ変更例と失敗経路を、検証不足なら途中到達だけでは目的を満たさない理由を示す。"
+
+[[subcategories.checks]]
+id = "TST-IMP-003"
+condition = "修正案が問題の原因に対処する。"
+evidence = "前提の明文化で十分か、テスト構造の変更が必要かを実際の結合と照合する。"

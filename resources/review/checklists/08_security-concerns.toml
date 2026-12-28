@@ -1,0 +1,62 @@
+id = "security"
+name = "セキュリティ上の懸念"
+
+[[checks]]
+id = "SEC-001"
+condition = "評価対象の保護目的と前提条件に根拠がある。"
+evidence = "何をどの主体から保護するか、想定する権限・操作と実際の利用・配備条件を設定、仕様、実装で照合する。想定用途と強制する境界、期待と保証を区別する。"
+
+[[checks]]
+id = "SEC-002"
+condition = "修正案が確認した保護範囲と整合する。"
+evidence = "保護を担う層と実効性、別途必要な方針・運用判断を示す。存在確認や誤操作防止の効果をセキュリティ上の保証と区別する。"
+
+[[subcategories]]
+id = "weakened"
+name = "既存の保護の弱体化"
+
+[[subcategories.checks]]
+id = "SEC-WEA-001"
+condition = "差分で既存の保護が機能しなくなる。"
+evidence = "アクセス制限、公開範囲や権限分離の変更前後と、どの条件でどの保護が失われるかを示す。"
+
+[[subcategories]]
+id = "risk"
+name = "新たなリスクの発生・拡大"
+
+[[subcategories.checks]]
+id = "SEC-RSK-001"
+condition = "新規・変更機能によって具体的なリスクが生じるか広がる。"
+evidence = "対象データ・操作、到達可能な主体、開示・変更・欠損などの影響を示す。共通機構を使う場合は既存機能の保護対象や到達範囲と比較する。"
+
+[[subcategories]]
+id = "effectiveness"
+name = "対策の有効性の不足"
+
+[[subcategories.checks]]
+id = "SEC-EFF-001"
+condition = "対策が目的とする保護を実現できていない。"
+evidence = "実際の条件で成立する脅威と対策が防ぐ範囲を比較し、同じ操作能力の下で残る影響を示す。"
+
+[[subcategories]]
+id = "necessity"
+name = "対策の必要性の不足"
+
+[[subcategories.checks]]
+id = "SEC-NEC-001"
+condition = "対策を削除・簡略化しても、維持すべき保護が損なわれない。"
+evidence = "対象の対策と他の対策の保護を比較する。独立した防御、被害範囲の縮小、他の防御が機能しなかった場合の保護など、多層防御の追加効果を検討し、失われる保護がないことを示す。"
+
+[[subcategories.checks]]
+id = "SEC-NEC-002"
+condition = "維持する合理的な理由がなく、削除・簡略化によって具体的に改善できる。"
+evidence = "脅威の成立条件、他の目的での効用も検討し、不要な制約・複雑さ・保守負担がどう減るか示す。"
+
+[[subcategories]]
+id = "description"
+name = "対策の効果に関する誤った説明"
+
+[[subcategories.checks]]
+id = "SEC-DOC-001"
+condition = "説明されている保証と実際に提供する保証が一致しない。"
+evidence = "コメント・文書・lint抑制理由などが主張する効果、実際の保証範囲、差異による誤解を示す。"

@@ -6,10 +6,8 @@ description: 現在のワークスペースのdiffに対して、コードレビ
 ## このスキルを用いて行うこと
 
 サブエージェントを用いて現在のdiffをレビューし、現在のコードが受け入れ可能かどうかを判定し、必要であれば修正すべき点を網羅的に指摘してください。
-あなたはサブエージェントの管理と、最終的なレビュー結果のまとめを担当してください。
-
-レビュー結果はコンソールへの出力として、markdown 形式で出力してください。
-
+あなたは統合担当として、観点別の調査と独立検証、指摘の統合、最終成果物の生成を担当します。
+本体をコンソールに全文出力し、判定根拠だけを `.agent/temp/review-results/<実行ID>/review.check-result.md` に保存します。
 
 ## 重要な注意事項
 
@@ -19,8 +17,8 @@ description: 現在のワークスペースのdiffに対して、コードレビ
 
 ## 作業ディレクトリ
 
-サブエージェントからの報告や個別の調査結果、調査中のメモなどを保存するディレクトリとして`.agent/temp/review/leader`を利用してください。
-このディレクトリは、あなたが読み書きして利用するための領域です。 最終的な報告には含まれないため好きなように、長い作業で、サブエージェントからの報告や検証結果を忘れてしまわないよう、外部記録領域として利用してください。
+対象リポジトリで実行します。中間資料は `.agent/temp/review/leader` に保存します。
+`$cli` はこのスキルの[共通CLI](./scripts/review/review.py)の絶対パスです。Python 3.11以上が必要です。異常終了時は一時資料を残してください。
 
 ## diffを取得するベースコミット
 
@@ -41,13 +39,10 @@ diffを取得するベースコミットは以下の手順で決定します。
     1. [scripts/output_diff.sh](./scripts/output_diff.sh)を `<skill root>/scripts/output_diff.sh "$base_commit" .agent/temp/review/target.diff` の形式で実行して、レビュー対象のdiffを取得し、ファイルに保存してください。
         - diffの取得に失敗した場合はレビューを停止し、ユーザーにエラーを通知してください。
     2. GitHubのIssueのURLが指定されている場合、[scripts/show_issue.sh](./scripts/show_issue.sh)を実行して、課題の内容を取得し、`.agent/temp/review/issue_info.txt`に保存してください。
-3. [references/procedure-manual.md](./references/procedure-manual.md)の内容に従い、サブエージェントによるレビューと結果の統合を行ってください。
-    - [references/review-points](./references/review-points)ディレクトリには、レビュー観点ごとにファイルが分かれて保存されています
-    - `.agent/temp/review/issue_info.txt`が存在しない場合、要件の確認が出来ないため、要件充足性を確認する観点はレビュー対象観点から除外してください
-4. 最終的なレビュー結果を markdown 形式で出力してください
-5. `rm -rf .agent/temp/review`を実行し、一時ディレクトリを削除してください
-    - 削除の際、`.agent/temp/`や`.agent/`は削除しないでください
-
+3. [共通手順](./references/procedure-manual.md)を `diff` モードで実施してください。[観点別の調査方法](./references/review-points/)、[採用条件](./references/checklists/)、[JSONの報告書式](./references/report-format.md)を用いて、担当報告の保存から重要度判定までを完了してください。
+    - `.agent/temp/review/issue_info.txt` がない場合は要件の網羅性を対象外とします。
+4. `python3 "$cli" generate-report --mode diff --base "$base_commit"` を実行し、標準出力の全文とリンク先のチェック結果の生成を確認してください。最終回答には標準出力を要約・編集せず全文返してください。
+5. 成果物の生成・確認が成功した場合に限り `rm -rf .agent/temp/review` を実行してください。`.agent/temp/` やそのほかの成果物は削除しないでください。
 
 ## Available scripts
 

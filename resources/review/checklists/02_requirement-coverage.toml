@@ -1,0 +1,54 @@
+id = "requirements"
+name = "要件の網羅性"
+
+[[checks]]
+id = "REQ-001"
+condition = "課題本文またはコメントに明示された要件である。"
+evidence = "該当箇所と検証可能な期待動作を示す。"
+
+[[checks]]
+id = "REQ-002"
+condition = "後続の議論を踏まえて現在も有効である。"
+evidence = "変更・確定・撤回の経緯を全コメントと照合し、どの記述が有効か示す。"
+
+[[checks]]
+id = "REQ-003"
+condition = "今回必須の要件である。"
+evidence = "必須と読める理由を示し、任意の提案や実装例と区別する。"
+
+[[checks]]
+id = "REQ-004"
+condition = "指摘するケースが要件の適用範囲に含まれる。"
+evidence = "入力、状態、設定、実行順序と適用条件・例外・非対象の対応を示す。"
+
+[[checks]]
+id = "REQ-005"
+condition = "実際の入口から期待どおりの効果が得られない。"
+evidence = "入口から結果・副作用まで追い、呼び出し元や他の層でも補われない理由を示す。"
+
+[[subcategories]]
+id = "missing"
+name = "要件の未実装・実装漏れ"
+
+[[subcategories.checks]]
+id = "REQ-MIS-001"
+condition = "必須の機能またはケースが実装から漏れている。"
+evidence = "必要な処理と探索した実装箇所を対応づけ、どこが欠けるか示す。"
+
+[[subcategories]]
+id = "conflict"
+name = "要件との矛盾"
+
+[[subcategories.checks]]
+id = "REQ-CON-001"
+condition = "動作が確定した要件と矛盾する。"
+evidence = "期待と実際を比較し、古い要件を実装した場合は変更点を示す。"
+
+[[subcategories]]
+id = "partial"
+name = "条件付きの未充足"
+
+[[subcategories.checks]]
+id = "REQ-PAR-001"
+condition = "特定の有効な条件で要件を満たさない。"
+evidence = "成立する経路と満たさない経路の違い、結果が変わる条件を示す。"

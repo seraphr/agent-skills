@@ -1,0 +1,35 @@
+id = "placement"
+name = "コード配置"
+
+[[checks]]
+id = "PLC-001"
+condition = "責務に合わない配置や依存を具体的なコードまたは設計規約から示せる。"
+evidence = "対象の責務、現状の所在・役割と規約または現実の負担を示す。見た目、他との違い、将来の再利用だけで判断しない。"
+
+[[subcategories]]
+id = "location"
+name = "コードの定義位置"
+
+[[subcategories.checks]]
+id = "PLC-LOC-001"
+condition = "配置規約への違反、または定義の責務・共有範囲と配置先の役割の不一致がある。"
+evidence = "配置規約の該当箇所または責務のずれと、探索・理解・変更範囲に関する誤解や負担を具体化する。"
+
+[[subcategories.checks]]
+id = "PLC-LOC-002"
+condition = "移動によって責務との対応が改善する。"
+evidence = "既存または新設する移動先と、そちらに属する根拠を示す。"
+
+[[subcategories]]
+id = "dependency"
+name = "モジュール間の依存方向"
+
+[[subcategories.checks]]
+id = "PLC-DEP-001"
+condition = "依存規約違反、共有契約の所属のずれ、または不要な実装依存がある。"
+evidence = "参照元・先と利用側が必要な契約、規約違反や契約を保った内部変更の波及を示す。公開されている事実や付随して読み込まれるだけの無関係なモジュールと区別する。"
+
+[[subcategories.checks]]
+id = "PLC-DEP-002"
+condition = "必要な公開契約を維持しながら依存を改善できる。"
+evidence = "契約・提供実装・利用側・具象の生成箇所の変更前後を比較し、同じ結合が残らない理由を示す。"

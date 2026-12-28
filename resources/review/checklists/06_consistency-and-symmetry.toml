@@ -1,0 +1,39 @@
+id = "consistency"
+name = "一貫性・対称性"
+
+[[checks]]
+id = "CON-001"
+condition = "比較対象が実際に対応関係にある。"
+evidence = "双方のコードと、同じ抽象化・概念、逆操作、同じライフサイクルなどに属する根拠を示す。"
+
+[[checks]]
+id = "CON-002"
+condition = "差異が責務上必要な非対称性ではなく、対応を揃える効果がある。"
+evidence = "差異が生じた理由と、意図された違いでは説明できない不利益、期待される対応とその効果を示す。"
+
+[[subcategories]]
+id = "operations"
+name = "操作・データ変換の対称性"
+
+[[subcategories.checks]]
+id = "CON-OP-001"
+condition = "対になる操作の機能が不足または不整合である。"
+evidence = "保存と読み込みなど双方の変換を追い、欠ける処理や壊れる性質を示す。"
+
+[[subcategories]]
+id = "concepts"
+name = "名前・概念・状態の一貫性"
+
+[[subcategories.checks]]
+id = "CON-NAM-001"
+condition = "同じ概念の表現が不整合か、異なる概念が混同されている。"
+evidence = "各操作や状態が表す対象、用語・名前・型の違い、具体的な誤解を示す。"
+
+[[subcategories]]
+id = "lifecycle"
+name = "処理順序・ライフサイクル"
+
+[[subcategories.checks]]
+id = "CON-LIFE-001"
+condition = "依存関係から必要な順序を守っていない。"
+evidence = "各処理のリソース・状態・スコープと順序を照合し、正順・逆順が必要な理由と逸脱の結果を示す。"

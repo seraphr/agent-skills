@@ -1,0 +1,50 @@
+id = "bugs"
+name = "バグの発見"
+
+[[checks]]
+id = "BUG-001"
+condition = "問題の起きる経路に到達できる。"
+evidence = "実際に可能な入力、設定、状態、操作順または並行実行の順序を示す。"
+
+[[checks]]
+id = "BUG-002"
+condition = "期待と実際の動作に差がある。"
+evidence = "戻り値、状態、例外、副作用や処理時間に現れる差とその影響を示す。"
+
+[[checks]]
+id = "BUG-003"
+condition = "他の処理で防止・補償されていない。"
+evidence = "呼び出し元の検査、後続処理、別レイヤーの保護を確認して影響が残る理由を示す。"
+
+[[checks]]
+id = "BUG-004"
+condition = "前提とする実行時の挙動が正しい。"
+evidence = "言語やライブラリの実際の仕様・実装・設定・観測に照らして因果関係を示す。"
+
+[[subcategories]]
+id = "behavior"
+name = "機能・状態・互換性の不具合"
+
+[[subcategories.checks]]
+id = "BUG-BEH-001"
+condition = "有効な利用条件で具体的な誤動作が起きる。"
+evidence = "利用者や依存先から観測できる失敗、データ不整合、既存利用方法の破綻などを示す。"
+
+[[subcategories]]
+id = "performance"
+name = "性能・遅延・リソース使用量"
+
+[[subcategories.checks]]
+id = "BUG-PER-001"
+condition = "想定される利用条件に基づいている。"
+evidence = "頻度、データ量、構成、並列数など必要な条件を仕様、既定値、利用例、運用資料から示す。"
+
+[[subcategories.checks]]
+id = "BUG-PER-002"
+condition = "その条件で影響の大きさと継続時間を裏付けられる。"
+evidence = "実測、既存の計測結果、またはコードと設定に基づく見積もりを示す。人工的に延ばした遅延だけから実運用の影響を推定しない。"
+
+[[subcategories.checks]]
+id = "BUG-PER-003"
+condition = "運用上の支障または要件違反が生じる蓋然性が高い。"
+evidence = "影響が要件や運用上の許容範囲を超える理由と発生見込みを示す。"

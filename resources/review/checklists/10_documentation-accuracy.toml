@@ -1,0 +1,53 @@
+id = "documentation"
+name = "ドキュメント・コメントの正確性"
+
+[[checks]]
+id = "DOC-001"
+condition = "修正案によって不要な重複コメントを生じさせない。"
+evidence = "修正案と同じ対象について説明している既存の記述との関係を示す。同じ知識を複数箇所に記述する場合は、それぞれの場所に記述する必要性を説明する。"
+
+[[subcategories]]
+id = "error"
+name = "誤記・矛盾"
+
+[[subcategories.checks]]
+id = "DOC-ERR-001"
+condition = "対象の記述が誤っていることを、独立した根拠から確認できる。"
+evidence = "対象の主張と、それに反する実装、仕様、設定、依存ライブラリの挙動、別の記述などを示す。記述の正しさを確認できなかったことだけを誤りの根拠にしない。"
+
+[[subcategories.checks]]
+id = "DOC-ERR-002"
+condition = "対象の記述が意図する抽象度・説明範囲を考慮しても、記述が誤っている。"
+evidence = "説明しようとしている範囲と実際に読み取れる主張を示す。詳細の省略と誤った内容の主張を区別し、読み手への影響を示す。"
+
+[[subcategories]]
+id = "ambiguity"
+name = "曖昧・不適切な説明"
+
+[[subcategories.checks]]
+id = "DOC-AMB-001"
+condition = "読み手に具体的な誤解を生じさせる解釈がある。"
+evidence = "文脈から生じる解釈、実際との差と判断・保守への支障、説明が必要な範囲を示す。単なる網羅性の不足と区別する。"
+
+[[subcategories]]
+id = "contract"
+name = "契約の記載漏れ・実装詳細の混入"
+
+[[subcategories.checks]]
+id = "DOC-CON-001"
+condition = "記載を求める内容、または契約から除外する内容が対象の抽象化境界で保証すべき契約に照らして妥当である。"
+evidence = "境界、利用側が依存できる前提・振る舞い、その保証の根拠を示す。実装方式と保証を区別し、方式自体の記載を求めるならその採用まで当該境界で保証する根拠を別途示す。"
+
+[[subcategories.checks]]
+id = "DOC-CON-002"
+condition = "現在の説明と保証すべき内容に差がある。"
+evidence = "利用者の判断に関わる欠落・過剰な約束と具体的な影響を示す。コードやテストから現状だけを確認できる場合は契約と断定しない。"
+
+[[subcategories]]
+id = "duplication"
+name = "不要な重複"
+
+[[subcategories.checks]]
+id = "DOC-DUP-001"
+condition = "同じ知識が不要に再記述され、適切な場所に集約できる。"
+evidence = "全重複箇所、知識を所有する記述と、それ以外を削除しても必要な説明を得られる理由を示す。"

@@ -6,8 +6,8 @@ description: 現在のワークスペースにチェックアウトされてい�
 ## このスキルを用いて行うこと
 
 貴方は、プルリクエストの受入れ担当者として、サブエージェントを用いてgithub のプルリクエストをレビューし、プルリクエストが受入れ可能であるかどうかを判定し、必要であれば修正すべき点を網羅的に指摘してください。
-あなたはサブエージェントの管理と、最終的なレビュー結果のまとめを担当してください。
-レビュー結果は`review_${プルリクエストID}_${ブランチ名}.md`ファイルに、markdown 形式で出力してください。
+あなたは統合担当として、観点別の調査と独立検証、指摘の統合、最終成果物の生成を担当します。
+本体を `review_${プルリクエストID}_${ブランチ名}.md`、判定根拠を同名の `*.check-result.md` に出力します。
 
 ## 重要な注意事項
 
@@ -17,8 +17,8 @@ description: 現在のワークスペースにチェックアウトされてい�
 
 ## 作業ディレクトリ
 
-サブエージェントからの報告や個別の調査結果、調査中のメモなどを保存するディレクトリとして`.agent/temp/review/leader`を利用してください。
-このディレクトリは、あなたが読み書きして利用するための領域です。 最終的な報告には含まれないため好きなように、長い作業で、サブエージェントからの報告や検証結果を忘れてしまわないよう、外部記録領域として利用してください。
+対象リポジトリで実行します。中間資料は `.agent/temp/review/leader` に保存します。
+`$cli` はこのスキルの[共通CLI](./scripts/review/review.py)の絶対パスです。Python 3.11以上が必要です。異常終了時は一時資料を残してください。
 
 ## レビューの手順
 
@@ -34,11 +34,9 @@ description: 現在のワークスペースにチェックアウトされてい�
     - [scripts/fetch_changed_files.sh](./scripts/fetch_changed_files.sh)で`.agent/temp/review/changed_files.json`を作成してください
     - [scripts/fetch_related_issues.sh](./scripts/fetch_related_issues.sh)で、関連 issue の本文と全コメントを含む`.agent/temp/review/related_issues.json`を作成してください
     - 取得した内容は`.agent/temp/review/`以下の一時ファイルとして保存してください
-4. [references/procedure-manual.md](./references/procedure-manual.md)の内容に従い、サブエージェントによるレビューと結果の統合を行ってください。
-    - [references/review-points](./references/review-points)ディレクトリには、レビュー観点ごとにファイルが分かれて保存されています
-5. 最終的なレビュー結果を markdown 形式で出力してください
-6. `rm -rf .agent/temp/review`を実行し、一時ディレクトリを削除してください
-    - 削除の際、`.agent/temp/`や`.agent/`は削除しないでください
+4. [共通手順](./references/procedure-manual.md)を `pr` モードで実施してください。[観点別の調査方法](./references/review-points/)、[採用条件](./references/checklists/)、[JSONの報告書式](./references/report-format.md)を用いて、担当報告の保存から重要度判定までを完了してください。
+5. `python3 "$cli" generate-report --mode pr` を実行し、表示された2ファイルを確認してください。ブランチ名の `/` は `-` になります。受入れ判断と両方のパスを報告してください。
+6. 成果物の生成・確認が成功した場合に限り `rm -rf .agent/temp/review` を実行してください。`.agent/temp/` やそのほかの成果物は削除しないでください。
 
 ## 収集コマンド
 
